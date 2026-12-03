@@ -15,10 +15,25 @@ namespace SilhouetteOutline
         public const string SILHOUETTE_SHADER = "Hidden/SilhouetteOutline/Silhouette";
         public const string COMPOSITE_SHADER = "Hidden/SilhouetteOutline/Composite";
 
+        public enum MultiWidthMode
+        {
+            [InspectorName("Single Blur (Faster)")]
+            SingleBlur,
+
+            [InspectorName("Blur Per Width (Cleaner)")]
+            BlurPerWidth,
+        }
+
         [Serializable]
         public sealed class OutlineSettings
         {
             public RenderPassEvent RenderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing;
+
+            [Tooltip("How outlines of different widths are rendered.\n" +
+                     "Single Blur: one blur at the widest width, the narrower outlines are thinned in the cut. " +
+                     "Cost does not grow with the number of widths, but narrow outlines are less smooth and neighbouring outlines influence each other.\n" +
+                     "Blur Per Width: one blur chain per distinct width on screen.")]
+            public MultiWidthMode MultiWidth = MultiWidthMode.SingleBlur;
 
             [Tooltip("Depth bias of the silhouettes, so they pass the LEqual test against the copied scene depth.")]
             public float DepthBias = -1f;

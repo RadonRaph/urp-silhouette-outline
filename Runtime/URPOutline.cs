@@ -35,6 +35,10 @@ namespace SilhouetteOutline
         [Range(OutlineInstruction.MIN_WIDTH, OutlineInstruction.MAX_WIDTH)]
         [SerializeField] private float _width = OutlineInstruction.DEFAULT_WIDTH;
 
+        [Tooltip("Multiplies the width sent to the renderer. 0 hides the outline.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _strength = 1f;
+
         [Tooltip("Also outline the renderers of the children. Call RefreshRenderers after changing the hierarchy at runtime.")]
         [SerializeField] private bool _includeChildren = true;
 
@@ -51,6 +55,14 @@ namespace SilhouetteOutline
             get => _width;
             set => _width = Mathf.Clamp(value, OutlineInstruction.MIN_WIDTH, OutlineInstruction.MAX_WIDTH);
         }
+
+        public float Strength
+        {
+            get => _strength;
+            set => _strength = Mathf.Clamp01(value);
+        }
+
+        internal float EffectiveWidth => _width * _strength;
 
         public bool IncludeChildren
         {

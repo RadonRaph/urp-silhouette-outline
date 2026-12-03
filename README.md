@@ -34,6 +34,7 @@ Its `MeshRenderer` and `SkinnedMeshRenderer` (children included) are outlined wh
 var outline = go.AddComponent<URPOutline>();
 outline.Color = Color.yellow;
 outline.Width = 6f;
+outline.Strength = 0.5f; // 0..1, renders at Width * Strength
 ```
 
 Call `RefreshRenderers()` after changing the hierarchy at runtime. With a `LODGroup`, only LOD 0 is outlined.
@@ -60,8 +61,14 @@ OutlineManager.AddFrameInstruction(new OutlineInstruction(mesh, matrices, colors
 | Depth Bias / Slope Depth Bias | Slack for the silhouette depth test. |
 | Occlude Outline | Hide the outline where the scene is in front of the object. Costs extra texture reads and three R32F targets. |
 | Occlusion Tolerance | How far (world units) the scene can be in front before the outline fades. Keeps contact edges visible. |
+| Multi Width | How outlines of different widths are rendered, see below. |
 
-Width is in pixels. Each distinct width on screen runs its own blur chain, so stick to a few values.
+Width is in pixels. The width rendered is `Width * Strength`.
+
+**Multi Width** only matters when several widths are on screen:
+
+- **Single Blur (Faster)**, default: one blur at the widest width, each narrower outline is thinned in the cut. Cost does not depend on the number of widths, so Strength can be animated freely. Narrow outlines next to a much wider one are less smooth, and neighbouring outlines influence each other's width and color. Uses three extra R16F full screen textures.
+- **Blur Per Width (Cleaner)**: each distinct width runs its own blur chain. Exact result, but stick to a few values.
 
 ## XR
 
